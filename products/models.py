@@ -29,13 +29,15 @@ class AvailableTranslations(models.TextChoices):
     ENG = "Eng"
 
 class ProductTranslation(models.Model):
-    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    product = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='translations')
     locale = models.CharField(max_length=10, choices=AvailableTranslations.choices, default=AvailableTranslations.ENG)
     title = models.CharField(max_length=255, null=False)
     description = models.TextField(null=False)
+    def __str__(self):
+        return f"{self.product.pk}_{self.title}_{self.locale}"
 
 class Stock(models.Model):
-    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    product = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='stocks')
     quantity = models.IntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     sku = models.CharField(max_length=100, null=True)
@@ -80,10 +82,16 @@ class UnitTranslation(models.Model):
     unit = models.ForeignKey('Unit', on_delete=models.CASCADE)
     locale = models.CharField(max_length=10, choices= AvailableTranslations.choices, default=AvailableTranslations.ENG)
     title = models.CharField(max_length=225)
+    def __str__(self):
+        return f"{self.unit.pk}_{self.title}_{self.locale}"
 
 
 class Category(models.Model):
     active = models.BooleanField(default=True)
+    title = models.CharField(max_length=30, null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.pk}_{self.title}_{self.active}"
 
 class Brand(models.Model):
     name = models.CharField(max_length=100)

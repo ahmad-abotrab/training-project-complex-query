@@ -17,3 +17,6 @@ class ShopTranslation(models.Model):
     shop = models.ForeignKey('Shop', on_delete= models.CASCADE, related_name='translations')
     locale = models.CharField(max_length=10, choices=AvailableTranslations.choices, default=AvailableTranslations.ENG)
     title = models.CharField(max_length=255)
+
+    def __str__(self):
+        return f"{self.shop.pk}_{self.locale}_{self.title}"

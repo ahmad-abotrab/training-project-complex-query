@@ -6,7 +6,8 @@ from .models import (
     ExtraValue, ExtraValueTranslation,
     Brand, Category,
     Country, ProductCountry,
-    ProductGallery)
+    ProductGallery,
+    Unit, UnitTranslation)
 
 myModels = [Product, ProductTranslation,
             Stock, StockExtra,
@@ -14,6 +15,7 @@ myModels = [Product, ProductTranslation,
             ExtraValue, ExtraValueTranslation,
             Brand, Category,
             Country, ProductCountry,
-            ProductGallery]
+            ProductGallery,
+            Unit, UnitTranslation]
 
 admin.site.register(myModels)
