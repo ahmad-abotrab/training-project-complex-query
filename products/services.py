@@ -1,4 +1,7 @@
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import FieldDoesNotExist
+from django.db.models import Count
+from django.db.models.aggregates import Avg, Sum
 from django.db.models.query import QuerySet
 from django.db.models.query_utils import Q
 
@@ -11,9 +14,16 @@ def product_filter(filters: dict, lang: str = "Eng") -> QuerySet :
     :param lang:
     """
     # 1. Hard filters (always applied)
+    product_ct = ContentType.objects.get_for_model(Product)
     published_products_filter = Q(status = ProductStatus.PUBLISHED)
     active_products_filter = Q(active = True)
-    products = Product.objects.prefetch_related().filter(published_products_filter & active_products_filter)
+    products = (Product.objects.prefetch_related()
+                .filter(published_products_filter & active_products_filter)
+                .annotate(reviews_count=Count('reviews', filter=Q(reviews__reviewable_type=product_ct)),
+                          reviews_avg_rating=Avg('reviews__rating',filter=Q(reviews__reviewable_type=product_ct)),
+                          reviews_sum_price=Sum('reviews__price',filter=Q(reviews__reviewable_type=product_ct)),
+                          reviews_sum_website=Sum('reviews__website',filter=Q(reviews__reviewable_type=product_ct)),
+                          ))
 
     # 2. Existence filters
     locale_translation_filter = Q(translations__locale=lang)

@@ -19,7 +19,10 @@ class Product(models.Model):
     max_price = models.DecimalField(max_digits=10, decimal_places=3)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at  = models.DateTimeField(auto_now=True)
-    reviews = GenericRelation(Review, related_query_name='product')
+    reviews = GenericRelation(Review,
+                              content_type_field='reviewable_type',
+                              object_id_field='reviewable_id',
+                              related_query_name='product')
 
     def __str__(self):
         return f"{self.pk}_{self.status}"
